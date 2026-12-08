@@ -1,0 +1,13 @@
+{
+ "seeds": 20,
+ "budget": 40,
+ "strategies": [
+  "robotune",
+  "ofat",
+  "random",
+  "robotune-mono",
+  "robotune-nocost"
+ ],
+ "curve_repeats": 10,
+ "elapsed_s": 972.6198494434357
+}

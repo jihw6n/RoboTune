@@ -1,0 +1,41 @@
+{
+ "adapter": "smolvla",
+ "adapter_kwargs": {
+  "variant": "loop"
+ },
+ "model": {
+  "adapter": "smolvla",
+  "model_id": "lerobot/smolvla_libero",
+  "family": "prefix-VLM + flow-matching action expert",
+  "params_m": 450.05,
+  "vision_params_m": 98.23,
+  "llm_params_m": 204.63,
+  "expert_params_m": 98.25,
+  "vision_layers": 12,
+  "vision_hidden": 768,
+  "vision_patch": 16,
+  "vision_scale_factor": 4,
+  "llm_layers": 16,
+  "llm_hidden": 960,
+  "expert_layers": 16,
+  "expert_hidden": 720,
+  "n_self_layers": 8,
+  "n_cross_layers": 8,
+  "num_cameras": 2,
+  "native_image": [
+   256,
+   256
+  ],
+  "lang_tokens": 48,
+  "state_dim": 32,
+  "chunk_size": 50,
+  "action_dim": 7,
+  "default_num_steps": 10,
+  "workload": "LIBERO (2 cameras 256x256, 8-D state, instruction padded to 48 tokens)",
+  "space_variant": "loop",
+  "lang_tokens_true": 12.375
+ },
+ "suite": "libero_object",
+ "episodes": 30,
+ "control_hz": 20.0
+}

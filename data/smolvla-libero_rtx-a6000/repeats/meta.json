@@ -1,0 +1,195 @@
+{
+  "adapter": "smolvla",
+  "adapter_kwargs": {},
+  "model": {
+    "adapter": "smolvla",
+    "model_id": "lerobot/smolvla_libero",
+    "family": "prefix-VLM + flow-matching action expert",
+    "params_m": 450.05,
+    "vision_params_m": 98.23,
+    "llm_params_m": 204.63,
+    "expert_params_m": 98.25,
+    "vision_layers": 12,
+    "vision_hidden": 768,
+    "vision_patch": 16,
+    "vision_scale_factor": 4,
+    "llm_layers": 16,
+    "llm_hidden": 960,
+    "expert_layers": 16,
+    "expert_hidden": 720,
+    "n_self_layers": 8,
+    "n_cross_layers": 8,
+    "num_cameras": 2,
+    "native_image": [
+      256,
+      256
+    ],
+    "lang_tokens": 48,
+    "state_dim": 32,
+    "chunk_size": 50,
+    "action_dim": 7,
+    "default_num_steps": 10,
+    "workload": "LIBERO (2 cameras 256x256, 8-D state, instruction padded to 48 tokens)"
+  },
+  "hardware": {
+    "machine": "x86_64",
+    "cpu_count": 96,
+    "cpu": "INTEL(R) XEON(R) PLATINUM 8558",
+    "gpu": "NVIDIA RTX A6000",
+    "gpu_mem_gb": 50.9,
+    "gpu_capability": "8.6",
+    "gpu_sm_count": 84,
+    "gpu_driver": "580.95.05",
+    "gpu_power_limit_w": 300.0,
+    "id": "nvidia-rtx-a6000"
+  },
+  "software": {
+    "python": "3.12.6",
+    "torch": "2.8.0",
+    "lerobot": "0.7.0",
+    "transformers": "5.22.2",
+    "scikit-learn": "1.9.1",
+    "robotune": "0.1.0",
+    "cuda_runtime": "12.8",
+    "cudnn": "91002"
+  },
+  "stages": [
+    "vision",
+    "prefill",
+    "action"
+  ],
+  "space": [
+    {
+      "name": "precision",
+      "values": [
+        "fp32",
+        "fp32_tf32",
+        "mixed",
+        "mixed_tf32",
+        "bf16",
+        "fp16"
+      ],
+      "default": "mixed",
+      "reference": "fp32",
+      "level": "load",
+      "label": "연산 정밀도",
+      "help": "가중치·연산 자료형. mixed는 LeRobot 기본값(Vision FP32 + LLM/Action Expert BF16), _tf32는 FP32 행렬곱에 TF32 허용.",
+      "value_labels": {
+        "fp32": "FP32",
+        "fp32_tf32": "FP32 + TF32",
+        "mixed": "혼합(LeRobot 기본)",
+        "mixed_tf32": "혼합 + TF32",
+        "bf16": "BF16",
+        "fp16": "FP16"
+      }
+    },
+    {
+      "name": "attn",
+      "values": [
+        "eager",
+        "sdpa"
+      ],
+      "default": "eager",
+      "reference": "eager",
+      "level": "load",
+      "label": "Attention 구현",
+      "help": "eager: LeRobot 기본(행렬곱+softmax, FP32 승격). sdpa: PyTorch scaled_dot_product_attention 커널.",
+      "value_labels": {
+        "eager": "Eager(기본)",
+        "sdpa": "SDPA 커널"
+      }
+    },
+    {
+      "name": "kv_cache",
+      "values": [
+        "per_step",
+        "precomputed"
+      ],
+      "default": "per_step",
+      "reference": "per_step",
+      "level": "load",
+      "label": "KV Cache 처리",
+      "help": "Action Expert의 cross-attention이 쓰는 prefix K/V 투영을 denoise step마다 다시 계산할지(per_step), 추론당 1회만 미리 계산해 재사용할지(precomputed).",
+      "value_labels": {
+        "per_step": "매 step 재투영(기본)",
+        "precomputed": "1회 사전투영"
+      }
+    },
+    {
+      "name": "compile",
+      "values": [
+        "none",
+        "default",
+        "reduce-overhead"
+      ],
+      "default": "none",
+      "reference": "none",
+      "level": "load",
+      "label": "컴파일 백엔드",
+      "help": "torch.compile 모드. reduce-overhead는 CUDA Graph로 커널 호출 오버헤드를 제거한다. 컴파일에는 설정당 수십 초가 든다.",
+      "value_labels": {
+        "none": "없음(기본)",
+        "default": "torch.compile",
+        "reduce-overhead": "torch.compile + CUDA Graph"
+      }
+    },
+    {
+      "name": "image_size",
+      "values": [
+        512,
+        384
+      ],
+      "default": 512,
+      "reference": 512,
+      "level": "load",
+      "label": "입력 해상도",
+      "help": "카메라 영상을 Vision Encoder에 넣기 전 맞추는 한 변 크기(px). 줄이면 시각 토큰 수가 줄지만 출력이 달라진다.",
+      "value_labels": {
+        "512": "512 px",
+        "384": "384 px"
+      }
+    },
+    {
+      "name": "num_steps",
+      "values": [
+        10,
+        8,
+        6,
+        5,
+        4,
+        3,
+        2
+      ],
+      "default": 10,
+      "reference": 10,
+      "level": "run",
+      "label": "Denoise step 수",
+      "help": "Flow-matching Action Expert의 적분 step 수. 줄이면 Action 단계가 비례해 빨라지지만 출력이 달라진다.",
+      "value_labels": {
+        "10": "10 step",
+        "8": "8 step",
+        "6": "6 step",
+        "5": "5 step",
+        "4": "4 step",
+        "3": "3 step",
+        "2": "2 step"
+      }
+    }
+  ],
+  "reference": {
+    "precision": "fp32",
+    "attn": "eager",
+    "kv_cache": "per_step",
+    "compile": "none",
+    "image_size": 512,
+    "num_steps": 10
+  },
+  "default": {
+    "precision": "mixed",
+    "attn": "eager",
+    "kv_cache": "per_step",
+    "compile": "none",
+    "image_size": 512,
+    "num_steps": 10
+  }
+}

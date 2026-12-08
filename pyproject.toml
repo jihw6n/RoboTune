@@ -1,0 +1,41 @@
+[project]
+name = "robotune"
+version = "0.1.0"
+description = "RoboTune MVP: stage-wise profiling, AI performance prediction and execution-config recommendation for robot VLA inference on a target GPU"
+readme = "README.md"
+requires-python = ">=3.12,<3.13"
+license = { text = "Apache-2.0" }
+dependencies = [
+    "torch==2.8.0",
+    "torchvision==0.23.0",
+    "lerobot[smolvla]==0.7.0",
+    "scikit-learn>=1.5",
+    "pandas>=2.2",
+    "nvidia-ml-py>=12.560",
+    "fastapi>=0.115",
+    "uvicorn>=0.30",
+    "rich>=13.7",
+    "matplotlib>=3.9",
+]
+
+[project.scripts]
+robotune = "robotune.cli:main"
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/robotune"]
+
+[dependency-groups]
+dev = ["pytest>=8.0", "ruff>=0.6", "httpx>=0.27"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"
+markers = ["gpu: needs a CUDA GPU and downloaded model weights"]
+
+[tool.ruff]
+line-length = 110
+target-version = "py312"

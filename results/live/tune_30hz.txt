@@ -1,0 +1,19 @@
+목표 p95 지연 ≤ 33.3333 ms, 출력 편차 ≤ 0.01  (최소화: latency)  |  측정 방식: 실측  |  탐색: robotune
+  1  (기준 설정)                                                                    실측  106.55 ms  1.28 GB  편차 0.0048  지연 초과
+  2  precision=fp32_tf32, attn=sdpa, kv_cache=precomputed, compile=default, image_size=384, num_steps=4                 실측   22.57 ms  1.87 GB  편차 0.7218  
+편차 초과
+  3  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=6                 실측   18.06 ms  0.96 GB  편차 0.0142  편차 초과
+  4  precision=fp32, attn=sdpa, compile=reduce-overhead, image_size=384, num_steps=5                 실측   36.13 ms  1.85 GB  편차 0.7250  지연·편차 초과
+  5  precision=bf16, kv_cache=precomputed, compile=reduce-overhead  예측   27.06 → 실측   24.69 ms  0.96 GB  편차 0.0035  목표 충족
+  6  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=8  예측   21.70 → 실측   21.04 ms  0.96 GB  편차 0.0069  목표 충족
+  7  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=2  예측   12.72 → 실측   12.78 ms  0.96 GB  편차 0.0498  편차 초과
+  8  precision=bf16, compile=reduce-overhead, num_steps=8        예측   22.29 → 실측   21.59 ms  0.96 GB  편차 0.0069  목표 충족
+  9  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=8  예측   24.82 → 실측   18.67 ms  0.96 GB  편차 0.0060  목표 충족
+ 10  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=6  예측   18.02 → 실측   16.02 ms  0.96 GB  편차 0.0138  편차 초과
+ 11  precision=fp16, kv_cache=precomputed, compile=reduce-overhead  예측   22.66 → 실측   20.33 ms  0.96 GB  편차 0.0005  목표 충족
+ 12  precision=fp16, compile=reduce-overhead, num_steps=8        예측   20.54 → 실측   18.40 ms  0.96 GB  편차 0.0060  목표 충족
+
+5번째 측정에서 첫 충족, 총 12회 측정 (64초).
+최선 설정: precision=fp16, compile=reduce-overhead, num_steps=8
+  p95 지연 18.40 ms, 기준 대비 5.8배  |  메모리 0.959 GB  |  출력 편차 0.0060
+기록 저장: results/live/tune_30hz.json

@@ -1,0 +1,98 @@
+[
+ {
+  "scenario": "S1",
+  "label": "20 Hz · 편차 ≤ 0.01",
+  "limit_latency": 50.0,
+  "limit_memory": null,
+  "limit_quality": 0.01,
+  "n_feasible": 67,
+  "frac_feasible": 0.06646825396825397,
+  "optimum": 17.67394837224856,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=8",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S2",
+  "label": "30 Hz · 편차 ≤ 0.03",
+  "limit_latency": 33.3,
+  "limit_memory": null,
+  "limit_quality": 0.03,
+  "n_feasible": 96,
+  "frac_feasible": 0.09523809523809523,
+  "optimum": 13.36312141502276,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=4",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S3",
+  "label": "30 Hz · 편차 ≤ 0.01",
+  "limit_latency": 33.3,
+  "limit_memory": null,
+  "limit_quality": 0.01,
+  "n_feasible": 29,
+  "frac_feasible": 0.028769841269841268,
+  "optimum": 17.67394837224856,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=8",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S4",
+  "label": "30 Hz · 1 GB · 편차 ≤ 0.01",
+  "limit_latency": 33.3,
+  "limit_memory": 1.0,
+  "limit_quality": 0.01,
+  "n_feasible": 29,
+  "frac_feasible": 0.028769841269841268,
+  "optimum": 17.67394837224856,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=8",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S5",
+  "label": "40 Hz · 편차 ≤ 0.01",
+  "limit_latency": 25.0,
+  "limit_memory": null,
+  "limit_quality": 0.01,
+  "n_feasible": 15,
+  "frac_feasible": 0.01488095238095238,
+  "optimum": 17.67394837224856,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=8",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S6",
+  "label": "50 Hz · 편차 ≤ 0.03",
+  "limit_latency": 20.0,
+  "limit_memory": null,
+  "limit_quality": 0.03,
+  "n_feasible": 37,
+  "frac_feasible": 0.03670634920634921,
+  "optimum": 13.36312141502276,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=4",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S7",
+  "label": "50 Hz · 1 GB · 편차 ≤ 0.01",
+  "limit_latency": 20.0,
+  "limit_memory": 1.0,
+  "limit_quality": 0.01,
+  "n_feasible": 6,
+  "frac_feasible": 0.005952380952380952,
+  "optimum": 17.67394837224856,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=8",
+  "default_feasible": false
+ },
+ {
+  "scenario": "S8",
+  "label": "60 Hz · 1 GB · 편차 ≤ 0.03",
+  "limit_latency": 16.0,
+  "limit_memory": 1.0,
+  "limit_quality": 0.03,
+  "n_feasible": 14,
+  "frac_feasible": 0.013888888888888888,
+  "optimum": 13.36312141502276,
+  "optimum_key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=4",
+  "default_feasible": false
+ }
+]

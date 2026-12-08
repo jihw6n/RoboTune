@@ -1,0 +1,22 @@
+목표 p95 지연 ≤ 20 ms, 메모리 ≤ 1 GB, 출력 편차 ≤ 0.01  (최소화: latency)  |  측정 방식: 실측  |  탐색: robotune
+  1  (기준 설정)                                                                    실측  104.48 ms  1.28 GB  편차 0.0048  지연·메모리 초과
+  2  precision=fp32_tf32, attn=sdpa, kv_cache=precomputed, compile=default, image_size=384, num_steps=4                 실측   22.09 ms  1.87 GB  편차 0.7218  
+지연·메모리·편차 초과
+  3  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=6                 실측   18.00 ms  0.96 GB  편차 0.0142  편차 초과
+  4  precision=fp32, attn=sdpa, compile=reduce-overhead, image_size=384, num_steps=5                 실측   35.73 ms  1.85 GB  편차 0.7250  지연·메모리·편차 
+초과
+  5  precision=fp16, kv_cache=precomputed, compile=reduce-overhead  예측   29.52 → 실측   20.97 ms  0.96 GB  편차 0.0005  지연 초과
+  6  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=4  예측   14.16 → 실측   13.69 ms  0.96 GB  편차 0.0272  편차 초과
+  7  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=8  예측   19.17 → 실측   18.02 ms  0.96 GB  편차 0.0060  목표 충족
+  8  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=2  예측   11.23 → 실측   11.39 ms  0.96 GB  편차 0.0498  편차 초과
+  9  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=6  예측   15.98 → 실측   15.85 ms  0.96 GB  편차 0.0138  편차 초과
+ 10  precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=3  예측   12.62 → 실측   12.53 ms  0.96 GB  편차 0.0364  편차 초과
+ 11  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=2  예측   12.22 → 실측   12.94 ms  0.96 GB  편차 0.0498  편차 초과
+ 12  precision=bf16, kv_cache=precomputed, compile=reduce-overhead, num_steps=8  예측   21.85 → 실측   20.85 ms  0.96 GB  편차 0.0069  지연 초과
+ 13  precision=fp16, kv_cache=precomputed, compile=default, num_steps=8  예측   20.52 → 실측   28.01 ms  0.97 GB  편차 0.0060  지연 초과
+최근 6회 측정에서 더 나은 설정이 나오지 않았습니다.
+
+7번째 측정에서 첫 충족, 총 13회 측정 (53초).
+최선 설정: precision=fp16, kv_cache=precomputed, compile=reduce-overhead, num_steps=8
+  p95 지연 18.02 ms, 기준 대비 5.8배  |  메모리 0.957 GB  |  출력 편차 0.0060
+기록 저장: results/live/tune_50hz_1gb.json

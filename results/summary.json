@@ -1,0 +1,500 @@
+{
+ "generated": "2026-12-01 15:52",
+ "model": {
+  "adapter": "smolvla",
+  "model_id": "lerobot/smolvla_libero",
+  "family": "prefix-VLM + flow-matching action expert",
+  "params_m": 450.05,
+  "vision_params_m": 98.23,
+  "llm_params_m": 204.63,
+  "expert_params_m": 98.25,
+  "vision_layers": 12,
+  "vision_hidden": 768,
+  "vision_patch": 16,
+  "vision_scale_factor": 4,
+  "llm_layers": 16,
+  "llm_hidden": 960,
+  "expert_layers": 16,
+  "expert_hidden": 720,
+  "n_self_layers": 8,
+  "n_cross_layers": 8,
+  "num_cameras": 2,
+  "native_image": [
+   256,
+   256
+  ],
+  "lang_tokens": 48,
+  "state_dim": 32,
+  "chunk_size": 50,
+  "action_dim": 7,
+  "default_num_steps": 10,
+  "workload": "LIBERO (2 cameras 256x256, 8-D state, instruction padded to 48 tokens)"
+ },
+ "hardware": {
+  "machine": "x86_64",
+  "cpu_count": 96,
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8558",
+  "gpu": "NVIDIA RTX A6000",
+  "gpu_mem_gb": 50.9,
+  "gpu_capability": "8.6",
+  "gpu_sm_count": 84,
+  "gpu_driver": "580.95.05",
+  "gpu_power_limit_w": 300.0,
+  "id": "nvidia-rtx-a6000"
+ },
+ "software": {
+  "python": "3.12.6",
+  "torch": "2.8.0",
+  "lerobot": "0.7.0",
+  "transformers": "5.22.2",
+  "scikit-learn": "1.9.1",
+  "robotune": "0.1.0",
+  "cuda_runtime": "12.8",
+  "cudnn": "91002"
+ },
+ "stages": [
+  "vision",
+  "prefill",
+  "action"
+ ],
+ "space": [
+  {
+   "name": "precision",
+   "values": [
+    "fp32",
+    "fp32_tf32",
+    "mixed",
+    "mixed_tf32",
+    "bf16",
+    "fp16"
+   ],
+   "default": "mixed",
+   "reference": "fp32",
+   "level": "load",
+   "label": "연산 정밀도",
+   "help": "가중치·연산 자료형. mixed는 LeRobot 기본값(Vision FP32 + LLM/Action Expert BF16), _tf32는 FP32 행렬곱에 TF32 허용.",
+   "value_labels": {
+    "fp32": "FP32",
+    "fp32_tf32": "FP32 + TF32",
+    "mixed": "혼합(LeRobot 기본)",
+    "mixed_tf32": "혼합 + TF32",
+    "bf16": "BF16",
+    "fp16": "FP16"
+   }
+  },
+  {
+   "name": "attn",
+   "values": [
+    "eager",
+    "sdpa"
+   ],
+   "default": "eager",
+   "reference": "eager",
+   "level": "load",
+   "label": "Attention 구현",
+   "help": "eager: LeRobot 기본(행렬곱+softmax, FP32 승격). sdpa: PyTorch scaled_dot_product_attention 커널.",
+   "value_labels": {
+    "eager": "Eager(기본)",
+    "sdpa": "SDPA 커널"
+   }
+  },
+  {
+   "name": "kv_cache",
+   "values": [
+    "per_step",
+    "precomputed"
+   ],
+   "default": "per_step",
+   "reference": "per_step",
+   "level": "load",
+   "label": "KV Cache 처리",
+   "help": "Action Expert의 cross-attention이 쓰는 prefix K/V 투영을 denoise step마다 다시 계산할지(per_step), 추론당 1회만 미리 계산해 재사용할지(precomputed).",
+   "value_labels": {
+    "per_step": "매 step 재투영(기본)",
+    "precomputed": "1회 사전투영"
+   }
+  },
+  {
+   "name": "compile",
+   "values": [
+    "none",
+    "default",
+    "reduce-overhead"
+   ],
+   "default": "none",
+   "reference": "none",
+   "level": "load",
+   "label": "컴파일 백엔드",
+   "help": "torch.compile 모드. reduce-overhead는 CUDA Graph로 커널 호출 오버헤드를 제거한다. 컴파일에는 설정당 수십 초가 든다.",
+   "value_labels": {
+    "none": "없음(기본)",
+    "default": "torch.compile",
+    "reduce-overhead": "torch.compile + CUDA Graph"
+   }
+  },
+  {
+   "name": "image_size",
+   "values": [
+    512,
+    384
+   ],
+   "default": 512,
+   "reference": 512,
+   "level": "load",
+   "label": "입력 해상도",
+   "help": "카메라 영상을 Vision Encoder에 넣기 전 맞추는 한 변 크기(px). 줄이면 시각 토큰 수가 줄지만 출력이 달라진다.",
+   "value_labels": {
+    "512": "512 px",
+    "384": "384 px"
+   }
+  },
+  {
+   "name": "num_steps",
+   "values": [
+    10,
+    8,
+    6,
+    5,
+    4,
+    3,
+    2
+   ],
+   "default": 10,
+   "reference": 10,
+   "level": "run",
+   "label": "Denoise step 수",
+   "help": "Flow-matching Action Expert의 적분 step 수. 줄이면 Action 단계가 비례해 빨라지지만 출력이 달라진다.",
+   "value_labels": {
+    "10": "10 step",
+    "8": "8 step",
+    "6": "6 step",
+    "5": "5 step",
+    "4": "4 step",
+    "3": "3 step",
+    "2": "2 step"
+   }
+  }
+ ],
+ "space_size": 1008,
+ "n_measured": 1008,
+ "n_failed": 0,
+ "n_unstable": 0,
+ "n_setups": 144,
+ "stock": {
+  "e2e_p50": 137.76981143746525,
+  "e2e_p95": 141.90807342529297
+ },
+ "default": {
+  "key": "precision=mixed|attn=eager|kv_cache=per_step|compile=none|image_size=512|num_steps=10",
+  "precision": "mixed",
+  "attn": "eager",
+  "kv_cache": "per_step",
+  "compile": "none",
+  "image_size": 512,
+  "num_steps": 10,
+  "vision_ms": 32.029106048867106,
+  "prefill_ms": 6.5191935282200575,
+  "action_ms": 63.420725520700216,
+  "e2e_p50": 101.90552147105336,
+  "e2e_p95": 105.27586258249357,
+  "mem_gb": 1.279484416,
+  "rmse": 0.004825858367300566
+ },
+ "reference": {
+  "key": "precision=fp32|attn=eager|kv_cache=per_step|compile=none|image_size=512|num_steps=10",
+  "precision": "fp32",
+  "attn": "eager",
+  "kv_cache": "per_step",
+  "compile": "none",
+  "image_size": 512,
+  "num_steps": 10,
+  "vision_ms": 32.10908442270011,
+  "prefill_ms": 8.802527911029756,
+  "action_ms": 55.1331234164536,
+  "e2e_p50": 92.64755249023438,
+  "e2e_p95": 92.9720877436921,
+  "mem_gb": 1.885729792,
+  "rmse": 0.0
+ },
+ "fastest": {
+  "key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=384|num_steps=2",
+  "precision": "fp16",
+  "attn": "sdpa",
+  "kv_cache": "precomputed",
+  "compile": "reduce-overhead",
+  "image_size": 384,
+  "num_steps": 2,
+  "vision_ms": 4.5215298887342215,
+  "prefill_ms": 1.6960195498540998,
+  "action_ms": 2.295068930834532,
+  "e2e_p50": 8.294745930470526,
+  "e2e_p95": 8.357940730638802,
+  "mem_gb": 0.952027136,
+  "rmse": 0.711130066165645
+ },
+ "fastest_lossless": {
+  "key": "precision=fp16|attn=sdpa|kv_cache=precomputed|compile=reduce-overhead|image_size=512|num_steps=10",
+  "precision": "fp16",
+  "attn": "sdpa",
+  "kv_cache": "precomputed",
+  "compile": "reduce-overhead",
+  "image_size": 512,
+  "num_steps": 10,
+  "vision_ms": 6.755228037945926,
+  "prefill_ms": 1.9134660251438618,
+  "action_ms": 10.873669991269708,
+  "e2e_p50": 19.30804259609431,
+  "e2e_p95": 19.336452626157552,
+  "mem_gb": 0.95833088,
+  "rmse": 0.0005040737397106372
+ },
+ "ranges": {
+  "e2e_p95": [
+   8.357940730638802,
+   34.67921959818341,
+   105.27586258249357
+  ],
+  "mem_gb": [
+   0.950058496,
+   1.2637166080000002,
+   1.896191488
+  ],
+  "rmse": [
+   0.0,
+   0.38015182088662614,
+   0.7312020417334294
+  ]
+ },
+ "knob_effects": [
+  {
+   "knob": "precision",
+   "label": "연산 정밀도",
+   "value": "fp32",
+   "value_label": "FP32",
+   "default": "mixed",
+   "n_pairs": 168,
+   "latency_ratio_median": 1.2005801535743839,
+   "latency_ratio_min": 0.8831282448133797,
+   "latency_ratio_max": 1.430875401133293,
+   "memory_ratio_median": 1.483902882757192,
+   "rmse_delta_median": -0.0004586801761430441
+  },
+  {
+   "knob": "precision",
+   "label": "연산 정밀도",
+   "value": "fp32_tf32",
+   "value_label": "FP32 + TF32",
+   "default": "mixed",
+   "n_pairs": 168,
+   "latency_ratio_median": 0.775230806187841,
+   "latency_ratio_min": 0.7080892787729272,
+   "latency_ratio_max": 0.9215154435904177,
+   "memory_ratio_median": 1.483902882757192,
+   "rmse_delta_median": -0.00046359586009676185
+  },
+  {
+   "knob": "precision",
+   "label": "연산 정밀도",
+   "value": "mixed_tf32",
+   "value_label": "혼합 + TF32",
+   "default": "mixed",
+   "n_pairs": 168,
+   "latency_ratio_median": 0.7615032877710136,
+   "latency_ratio_min": 0.6514047674757191,
+   "latency_ratio_max": 0.952922657657663,
+   "memory_ratio_median": 1.0,
+   "rmse_delta_median": -3.133808930002799e-05
+  },
+  {
+   "knob": "precision",
+   "label": "연산 정밀도",
+   "value": "bf16",
+   "value_label": "BF16",
+   "default": "mixed",
+   "n_pairs": 168,
+   "latency_ratio_median": 0.5429255534656872,
+   "latency_ratio_min": 0.3172022069803821,
+   "latency_ratio_max": 0.8992607151754534,
+   "memory_ratio_median": 0.7580266256355741,
+   "rmse_delta_median": 0.0001283149518949856
+  },
+  {
+   "knob": "precision",
+   "label": "연산 정밀도",
+   "value": "fp16",
+   "value_label": "FP16",
+   "default": "mixed",
+   "n_pairs": 168,
+   "latency_ratio_median": 0.5138870815802037,
+   "latency_ratio_min": 0.2850690489348376,
+   "latency_ratio_max": 0.8958617522070844,
+   "memory_ratio_median": 0.7580266256355741,
+   "rmse_delta_median": -0.0004297064875109606
+  },
+  {
+   "knob": "attn",
+   "label": "Attention 구현",
+   "value": "sdpa",
+   "value_label": "SDPA 커널",
+   "default": "eager",
+   "n_pairs": 504,
+   "latency_ratio_median": 0.9607860220401863,
+   "latency_ratio_min": 0.8268652704702912,
+   "latency_ratio_max": 1.0576724883234037,
+   "memory_ratio_median": 1.0,
+   "rmse_delta_median": 1.3530632107785698e-06
+  },
+  {
+   "knob": "kv_cache",
+   "label": "KV Cache 처리",
+   "value": "precomputed",
+   "value_label": "1회 사전투영",
+   "default": "per_step",
+   "n_pairs": 504,
+   "latency_ratio_median": 0.9848275603069685,
+   "latency_ratio_min": 0.9105469542925968,
+   "latency_ratio_max": 1.0937618187369451,
+   "memory_ratio_median": 1.0043982480983809,
+   "rmse_delta_median": 0.0
+  },
+  {
+   "knob": "compile",
+   "label": "컴파일 백엔드",
+   "value": "default",
+   "value_label": "torch.compile",
+   "default": "none",
+   "n_pairs": 336,
+   "latency_ratio_median": 0.5797242763998506,
+   "latency_ratio_min": 0.38780428563394514,
+   "latency_ratio_max": 0.913093285099656,
+   "memory_ratio_median": 0.9993936829760026,
+   "rmse_delta_median": -0.0002613575012377055
+  },
+  {
+   "knob": "compile",
+   "label": "컴파일 백엔드",
+   "value": "reduce-overhead",
+   "value_label": "torch.compile + CUDA Graph",
+   "default": "none",
+   "n_pairs": 336,
+   "latency_ratio_median": 0.5031004669374937,
+   "latency_ratio_min": 0.2323730491579226,
+   "latency_ratio_max": 0.9027576285049805,
+   "memory_ratio_median": 0.988154686971132,
+   "rmse_delta_median": -0.0002613575012377055
+  },
+  {
+   "knob": "image_size",
+   "label": "입력 해상도",
+   "value": 384,
+   "value_label": "384 px",
+   "default": 512,
+   "n_pairs": 504,
+   "latency_ratio_median": 0.7491686324449458,
+   "latency_ratio_min": 0.5684352129773202,
+   "latency_ratio_max": 0.9879315301115613,
+   "memory_ratio_median": 0.9918812067073246,
+   "rmse_delta_median": 0.7053064574663974
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 8,
+   "value_label": "8 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.8680165594515858,
+   "latency_ratio_min": 0.7922015251108128,
+   "latency_ratio_max": 0.9422863327949648,
+   "memory_ratio_median": 1.0000366054393242,
+   "rmse_delta_median": 0.004730379950992977
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 6,
+   "value_label": "6 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.7469416038678964,
+   "latency_ratio_min": 0.6396500873392225,
+   "latency_ratio_max": 0.883799030159809,
+   "memory_ratio_median": 1.0000642506523678,
+   "rmse_delta_median": 0.012363527220388033
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 5,
+   "value_label": "5 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.684749662867565,
+   "latency_ratio_min": 0.5577494549605406,
+   "latency_ratio_max": 0.8532176313400933,
+   "memory_ratio_median": 1.0000874380062292,
+   "rmse_delta_median": 0.01827814199280447
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 4,
+   "value_label": "4 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.6266691936843469,
+   "latency_ratio_min": 0.4844532216639687,
+   "latency_ratio_max": 0.8221340808394736,
+   "memory_ratio_median": 1.0001057389842773,
+   "rmse_delta_median": 0.02571484367406755
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 3,
+   "value_label": "3 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.5670130837365208,
+   "latency_ratio_min": 0.4060618411525149,
+   "latency_ratio_max": 0.7896047242408667,
+   "memory_ratio_median": 1.0001195663899136,
+   "rmse_delta_median": 0.034891770385211233
+  },
+  {
+   "knob": "num_steps",
+   "label": "Denoise step 수",
+   "value": 2,
+   "value_label": "2 step",
+   "default": 10,
+   "n_pairs": 144,
+   "latency_ratio_median": 0.5066829105003956,
+   "latency_ratio_min": 0.3188347949661305,
+   "latency_ratio_max": 0.7604021536509544,
+   "memory_ratio_median": 1.0001289202231383,
+   "rmse_delta_median": 0.048299381827454364
+  }
+ ],
+ "noise": {
+  "n_configs": 40,
+  "latency_spread_median_pct": 1.9169217607154934,
+  "latency_spread_p90_pct": 4.9160492305271095,
+  "latency_spread_max_pct": 9.18531679956456,
+  "latency_p50_spread_median_pct": 1.2713344264578899,
+  "memory_spread_max_pct": 1.156904621013869,
+  "rmse_abs_diff_max": 0.0
+ },
+ "exhaustive_cost_s": {
+  "measure": 2759.391362054739,
+  "setup_cold": 1525.546652058605,
+  "total": 4284.938014113344
+ },
+ "protocol": {
+  "n_warmup": 3,
+  "warmup_s": 0.5,
+  "n_e2e": 30,
+  "n_staged": 10,
+  "stability_tol": 0.03,
+  "max_blocks": 6
+ }
+}

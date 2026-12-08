@@ -1,0 +1,15 @@
+# environments / local settings
+.venv
+.work
+.env
+# python
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.ruff_cache/
+# editor / OS
+.vscode/
+.DS_Store
+# course documents (local only)
+documents/
